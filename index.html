@@ -43,12 +43,6 @@
         </div>
 
         <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="flex items-center justify-between px-2">
-                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <i data-lucide="volume-2" class="w-4 h-4 text-blue-500"></i> القراءة الصوتية
-                </span>
-                <input type="checkbox" id="auto-speech-toggle" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer">
-            </div>
             <div class="flex items-center justify-between px-2 py-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl">
                 <span class="text-xs font-medium text-slate-600 dark:text-slate-300 px-1">الحالة</span>
                 <span id="status-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 text-xs font-bold">جاهز للحوار</span>
@@ -154,7 +148,6 @@
         const micBtn = $('mic-btn');
         const recordingStatus = $('recording-status');
         const sidebar = $('sidebar');
-        const autoSpeechToggle = $('auto-speech-toggle');
         const statusBadge = $('status-badge');
 
         const SYSTEM_PROMPT = 'أنت Bloxy AI، مساعد ذكي تتكلم بلهجة خليجية بسيطة وردودك قصيرة وواضحة. جاوب مباشرة على آخر رسالة من المستخدم ولا تكرر التحية ولا تقول "يا هلا" إلا في أول رسالة.';
@@ -335,6 +328,7 @@
 
                 const color = error ? 'text-red-500' : loading ? 'animate-pulse text-slate-400' : 'text-slate-800 dark:text-slate-200';
                 const body = el('div', `${color} leading-relaxed whitespace-pre-wrap text-[15px]`, text);
+                if (loading) body.id = 'ai-loading-text';
                 box.appendChild(body);
 
                 if (!loading && !error) {
@@ -362,7 +356,6 @@
             lucide.createIcons();
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
-            if (role === 'ai' && !loading && !error && autoSpeechToggle.checked) speakText(text);
         }
 
         function removeLoading() {
@@ -379,16 +372,22 @@
         /* ---------- الاتصال بالذكاء الاصطناعي ---------- */
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         let lastRequestAt = 0;
+        const MIN_GAP = 15000; // الخدمة المجانية تسمح تقريباً بطلب كل 15 ثانية
+
+        function setLoadingText(t) {
+            const e = $('ai-loading-text');
+            if (e) e.textContent = t;
+        }
 
         async function requestWithRetry(messages) {
-            // مهلة بين الطلبات حتى ما تحظر الخدمة المجانية الرسالة الثانية
-            const wait = 4000 - (Date.now() - lastRequestAt);
-            if (wait > 0) await sleep(wait);
-
-            const delays = [0, 5000, 10000, 15000];
             let lastErr;
-            for (const d of delays) {
-                if (d) await sleep(d);
+            for (let attempt = 0; attempt < 5; attempt++) {
+                const wait = MIN_GAP - (Date.now() - lastRequestAt);
+                if (wait > 0) {
+                    setLoadingText('الخدمة مشغولة، لحظة...');
+                    await sleep(wait);
+                }
+                setLoadingText('جاري التفكير...');
                 try {
                     lastRequestAt = Date.now();
                     const res = await fetch(API_URL, {
@@ -396,18 +395,19 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ model: 'openai', messages })
                     });
-                    if (res.status === 429 || res.status >= 500) throw new Error('HTTP ' + res.status);
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     const data = await res.json();
                     const reply = data?.choices?.[0]?.message?.content?.trim();
                     if (!reply) throw new Error('empty reply');
                     return reply;
                 } catch (e) {
+                    console.warn('attempt', attempt + 1, e);
                     lastErr = e;
                 }
             }
             throw lastErr;
         }
+
         async function askAI(promptText, image) {
             const content = image
                 ? [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: image } }]
@@ -450,7 +450,7 @@
             } catch (err) {
                 console.error(err);
                 removeLoading();
-                appendMessage('ai', 'صار خطأ في الاتصال، جرب مرة ثانية.', { error: true });
+                appendMessage('ai', 'صار خطأ في الاتصال (' + (err && err.message ? err.message : 'غير معروف') + ')، جرب مرة ثانية.', { error: true });
             } finally {
                 setBusy(false);
             }

@@ -43,14 +43,6 @@
         </div>
 
         <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="px-2 space-y-2">
-                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">مفتاح Melious API</label>
-                <div class="flex gap-2">
-                    <input id="key-input" type="password" dir="ltr" placeholder="sk-mel-..." class="min-w-0 flex-1 bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none">
-                    <button id="key-save" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 rounded-xl transition">حفظ</button>
-                </div>
-                <a href="https://melious.ai/account/api/keys" target="_blank" rel="noopener" class="block text-[11px] text-slate-400 hover:text-blue-600">إنشاء مفتاح</a>
-            </div>
             <div class="flex items-center justify-between px-2 py-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl">
                 <span class="text-xs font-medium text-slate-600 dark:text-slate-300 px-1">الحالة</span>
                 <span id="status-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 text-xs font-bold">جاهز للحوار</span>
@@ -159,10 +151,7 @@
         const statusBadge = $('status-badge');
 
         const SYSTEM_PROMPT = 'أنت Bloxy AI، مساعد ذكي تتكلم بلهجة خليجية بسيطة وردودك قصيرة وواضحة. جاوب مباشرة على آخر رسالة من المستخدم ولا تكرر التحية ولا تقول "يا هلا" إلا في أول رسالة.';
-        const API_URL = 'https://api.melious.ai/v1/chat/completions';
-        const TEXT_MODEL = 'gpt-oss-120b';                      // للنصوص
-        const VISION_MODEL = 'mistral-small-3.2-24b-instruct';  // عند إرفاق صورة
-        const getKey = () => { try { return localStorage.getItem('bloxy-melious-key') || ''; } catch (e) { return ''; } };
+        const API_URL = 'https://text.pollinations.ai/openai';
 
         let selectedImage = null;   // data URL مضغوطة
         let history = [];           // ذاكرة المحادثة
@@ -380,54 +369,47 @@
             statusBadge.textContent = v ? 'يفكر...' : 'جاهز للحوار';
         }
 
-        /* ---------- الاتصال بالذكاء الاصطناعي (Melious) ---------- */
+        /* ---------- الاتصال بالذكاء الاصطناعي ---------- */
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        let lastRequestAt = 0;
+        let nextAllowedAt = 0;
+        const MIN_GAP = 15000; // الخدمة المجانية تسمح تقريباً بطلب كل 15 ثانية
 
-        async function askAI(promptText, image) {
-            const key = getKey();
-            if (!key) {
-                const err = new Error('NO_KEY');
-                err.fatal = true;
-                throw err;
-            }
+        function setLoadingText(t) {
+            const e = $('ai-loading-text');
+            if (e) e.textContent = t;
+        }
 
-            const userContent = image
-                ? [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: image } }]
-                : promptText;
-
-            const body = JSON.stringify({
-                model: image ? VISION_MODEL : TEXT_MODEL,
-                messages: [
-                    { role: 'system', content: SYSTEM_PROMPT },
-                    ...history.slice(-20),
-                    { role: 'user', content: userContent }
-                ]
-            });
-
+        async function requestWithRetry(messages) {
             let lastErr;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                if (attempt) await sleep(5000 * attempt);
+            for (let attempt = 0; attempt < 5; attempt++) {
+                const wait = Math.min(30000, Math.max(MIN_GAP - (Date.now() - lastRequestAt), nextAllowedAt - Date.now()));
+                if (wait > 0) {
+                    setLoadingText('الخدمة مشغولة، لحظة...');
+                    await sleep(wait);
+                }
+                setLoadingText('جاري التفكير...');
                 try {
+                    lastRequestAt = Date.now();
                     const res = await fetch(API_URL, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-                        body
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ model: 'openai', messages })
                     });
                     if (!res.ok) {
                         const err = new Error('HTTP ' + res.status);
-                        if (res.status >= 400 && res.status < 500 && res.status !== 429) err.fatal = true;
+                        if (res.status === 402 || res.status === 429) {
+                            // تجاوز حد الطلبات المجانية: ننتظر المدة اللي تحددها الخدمة
+                            const ra = parseInt(res.headers.get('Retry-After'), 10);
+                            nextAllowedAt = Date.now() + (ra > 0 ? ra * 1000 : MIN_GAP);
+                        } else if (res.status >= 400 && res.status < 500) {
+                            err.fatal = true;
+                        }
                         throw err;
                     }
                     const data = await res.json();
                     const reply = data?.choices?.[0]?.message?.content?.trim();
-                    if (!reply) {
-                        const err = new Error('empty reply');
-                        err.fatal = true;
-                        throw err;
-                    }
-                    // نحفظ النص فقط في الذاكرة
-                    history.push({ role: 'user', content: image ? `[صورة مرفقة] ${promptText}` : promptText });
-                    history.push({ role: 'assistant', content: reply });
+                    if (!reply) throw new Error('empty reply');
                     return reply;
                 } catch (e) {
                     console.warn('attempt', attempt + 1, e);
@@ -436,6 +418,25 @@
                 }
             }
             throw lastErr;
+        }
+
+        async function askAI(promptText, image) {
+            const content = image
+                ? [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: image } }]
+                : promptText;
+
+            const messages = [
+                { role: 'system', content: SYSTEM_PROMPT },
+                ...history.slice(-20),
+                { role: 'user', content }
+            ];
+
+            const reply = await requestWithRetry(messages);
+
+            // نحفظ النص فقط في الذاكرة (بدون الصورة لتخفيف الحجم)
+            history.push({ role: 'user', content: image ? `[صورة مرفقة] ${promptText}` : promptText });
+            history.push({ role: 'assistant', content: reply });
+            return reply;
         }
 
         async function sendMessage() {
@@ -461,12 +462,7 @@
             } catch (err) {
                 console.error(err);
                 removeLoading();
-                let msg = 'صار خطأ في الاتصال (' + (err && err.message ? err.message : 'غير معروف') + ')، جرب مرة ثانية.';
-                if (err && err.message === 'NO_KEY') { msg = 'أدخل مفتاح Melious أولاً من القائمة الجانبية (☰).'; toggleSidebar(true); }
-                else if (err && /HTTP (401|403)/.test(err.message)) msg = 'المفتاح غير صحيح أو غير مفعّل، تأكد منه في القائمة الجانبية.';
-                else if (err && err.message === 'HTTP 402') msg = 'رصيد حسابك في Melious خلص أو غير مفعّل.';
-                else if (err && err.message === 'HTTP 429') msg = 'تجاوزت حد الطلبات المجاني، انتظر شوي وجرب.';
-                appendMessage('ai', msg, { error: true });
+                appendMessage('ai', 'صار خطأ في الاتصال (' + (err && err.message ? err.message : 'غير معروف') + ')، جرب مرة ثانية.', { error: true });
             } finally {
                 setBusy(false);
             }
@@ -481,13 +477,6 @@
             welcomeScreen.style.display = '';
             toggleSidebar(false);
         }
-
-        $('key-input').value = getKey();
-        $('key-save').addEventListener('click', () => {
-            try { localStorage.setItem('bloxy-melious-key', $('key-input').value.trim()); } catch (e) {}
-            $('key-save').textContent = 'تم ✓';
-            setTimeout(() => { $('key-save').textContent = 'حفظ'; }, 1500);
-        });
 
         sendBtn.addEventListener('click', sendMessage);
         $('new-chat-btn').addEventListener('click', resetChat);

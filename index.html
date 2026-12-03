@@ -12,7 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; }
+        body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; background-color: #F8FAFC; }
         
         .a4-container {
             width: 210mm;
@@ -84,7 +84,7 @@
 <body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 h-screen flex flex-col overflow-hidden select-none transition-colors">
 
     <!-- الشريط العلوي -->
-    <header id="top-header" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-6 py-3 flex items-center justify-between z-30 transition-colors">
+    <header id="top-header" class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-6 py-3 flex items-center justify-between z-30 transition-colors shrink-0">
         <div class="flex items-center gap-3">
             <button onclick="toggleSidebar()" title="مكتبة المستندات" class="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
                 <i data-lucide="folder" class="w-5 h-5 text-blue-600"></i>
@@ -100,14 +100,12 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
-            <!-- زر الكتابة الذكية بالذكاء الاصطناعي -->
+        <div class="flex items-center gap-2">
             <button onclick="openAiHelper()" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 border border-blue-200 dark:border-blue-900 rounded-xl transition shadow-sm">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                 <span>كتابة ذكية</span>
             </button>
 
-            <!-- قائمة القوالب الجاهزة -->
             <select onchange="applyTemplate(this.value); this.value='';" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer">
                 <option value="">✨ قوالب جاهزة</option>
                 <option value="cv">📄 سيرة ذاتية (CV)</option>
@@ -115,27 +113,22 @@
                 <option value="schedule">📅 جدول أسبوعي</option>
             </select>
 
-            <!-- زر القراءة الصوتية المباشر -->
             <button onclick="toggleReadAloud()" title="قراءة صوتية" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
                 <i data-lucide="volume-2" class="w-4 h-4 text-blue-600"></i>
             </button>
 
-            <!-- زر قفل التعديل -->
             <button onclick="toggleLock()" id="lock-btn" title="قفل التعديل" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
                 <i id="lock-icon" data-lucide="unlock" class="w-4 h-4"></i>
             </button>
 
-            <!-- زر وضع التركيز -->
             <button onclick="toggleFocusMode()" title="وضع التركيز" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
                 <i data-lucide="maximize" class="w-4 h-4"></i>
             </button>
 
-            <!-- زر الوضع الليلي -->
             <button onclick="toggleDarkMode()" title="الوضع الليلي" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
                 <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
             </button>
 
-            <!-- قائمة التصدير -->
             <select onchange="exportFile(this.value); this.value='';" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer">
                 <option value="">💾 تصدير</option>
                 <option value="doc">Word (.doc)</option>
@@ -150,8 +143,8 @@
         </div>
     </header>
 
-    <!-- شريط الأدوات العائم للتنسيق -->
-    <div id="floating-toolbar" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg rounded-2xl px-4 py-1.5 mx-auto mt-3 flex items-center gap-1 z-20 max-w-[95vw] overflow-x-auto transition-colors">
+    <!-- شريط الأدوات العائم للتنسيق (مرتب ومنفصل) -->
+    <div id="floating-toolbar" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg rounded-2xl px-4 py-2 mx-auto mt-3 flex items-center gap-1.5 z-20 max-w-[95vw] overflow-x-auto shrink-0 transition-colors">
         <button onclick="formatDoc('undo')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
         <button onclick="formatDoc('redo')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
         <div class="h-4 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1"></div>
@@ -221,15 +214,14 @@
                 </div>
                 <div id="docs-list" class="space-y-1.5"></div>
             </div>
-            <!-- الفهرس التلقائي الجانبي -->
             <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <span class="text-xs font-bold text-slate-400 mb-2 block">فهرس المحتوى</span>
                 <div id="toc-list" class="space-y-1 text-xs text-slate-600 dark:text-slate-400"></div>
             </div>
         </aside>
 
-        <!-- شريط الوصول السريع الجانبي -->
-        <div id="side-dock" class="fixed right-6 top-1/2 -translate-y-1/2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg rounded-2xl p-2 flex flex-col gap-2 z-20">
+        <!-- شريط الوصول السريع الجانبي (مرتب بمسافة آمنة) -->
+        <div id="side-dock" class="absolute right-4 top-24 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg rounded-2xl p-2 flex flex-col gap-2 z-20">
             <label title="إدراج صورة" class="p-2.5 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-xl cursor-pointer transition">
                 <i data-lucide="image-plus" class="w-5 h-5 text-blue-600"></i>
                 <input type="file" id="insert-image-input" accept="image/*" class="hidden">
@@ -274,15 +266,14 @@
         <button onclick="executeReplace()" class="w-full bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold py-2 rounded-xl">استبدال الكل</button>
     </div>
 
-    <!-- الشريط السفلي مع أزرار الزوم المفقودة -->
-    <footer id="status-bar" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 py-2 text-xs text-slate-500 flex items-center justify-between transition-colors">
+    <!-- الشريط السفلي -->
+    <footer id="status-bar" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 py-2 text-xs text-slate-500 flex items-center justify-between transition-colors shrink-0">
         <div class="flex items-center gap-6">
             <span id="word-count" class="font-semibold text-slate-700 dark:text-slate-200">الكلمات: 0</span>
             <span id="char-count">الأحرف: 0</span>
             <span id="read-time" class="text-blue-600 font-medium">وقت القراءة: 0 دقيقة</span>
         </div>
         
-        <!-- أزرار الزوم (تكبير وتصغير الورقة) -->
         <div class="flex items-center gap-3">
             <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-xl">
                 <button onclick="changeZoom(-0.1)" class="hover:text-blue-600"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
@@ -401,14 +392,12 @@
         function formatDoc(cmd, val = null) { document.execCommand(cmd, false, val); editor.focus(); triggerAutoSave(); }
         function applyStyle(tag) { document.execCommand('formatBlock', false, tag); editor.focus(); triggerAutoSave(); }
 
-        // التكبير والتصغير (Zoom)
         function changeZoom(delta) {
             currentZoom = Math.min(Math.max(0.6, currentZoom + delta), 1.5);
             a4Container.style.transform = `scale(${currentZoom})`;
             document.getElementById('zoom-level').textContent = `${Math.round(currentZoom * 100)}%`;
         }
 
-        // زر قفل التعديل
         function toggleLock() {
             isLocked = !isLocked;
             editor.contentEditable = !isLocked;

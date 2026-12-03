@@ -3,484 +3,262 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bloxy AI - رفيقك الذكي</title>
+    <title>Bloxy Docs - محرر المستندات</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class' }</script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
-        .dark ::-webkit-scrollbar-thumb { background: #334155; }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59,130,246,.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(59,130,246,0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+        
+        /* تصميم ورقة A4 الحقيقية */
+        .a4-paper {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 20mm;
+            margin: 0 auto;
+            outline: none;
+            color: #1e293b;
+            line-height: 1.8;
+            font-size: 16px;
         }
-        .recording-active { animation: pulse-ring 1.5s infinite; background-color: #DBEAFE !important; color: #3B82F6 !important; }
+
+        /* تنسيق الطباعة لإخفاء الأزرار وطباعة الورقة فقط */
+        @media print {
+            body { background: white !important; }
+            #top-header, #toolbar-container, #status-bar { display: none !important; }
+            #workspace { padding: 0 !important; overflow: visible !important; background: white !important; }
+            .a4-paper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 15mm !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+
+        /* شريط تمرير أنيق */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="bg-white dark:bg-[#0f172a] text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden transition-colors duration-300">
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
 
-    <!-- القائمة الجانبية -->
-    <aside id="sidebar" class="w-72 bg-white dark:bg-[#1e293b] border-l border-slate-200 dark:border-slate-800 flex-col justify-between transition-all duration-300 hidden md:flex shadow-sm">
-        <div class="p-4 space-y-4">
-            <div class="flex items-center justify-between px-2 pt-2">
-                <span class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <i data-lucide="bot" class="w-6 h-6 text-slate-700 dark:text-slate-200"></i>
-                    Bloxy AI
-                </span>
+    <!-- الشريط العلوي (العنوان والملف) -->
+    <header id="top-header" class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-sky-500 text-white rounded-xl flex items-center justify-center shadow-sm shadow-sky-500/30">
+                <i data-lucide="file-text" class="w-6 h-6"></i>
             </div>
-            <button id="new-chat-btn" class="w-full flex items-center justify-between bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-3 px-4 rounded-2xl transition shadow-sm">
-                <span class="flex items-center gap-2.5">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>محادثة جديدة</span>
-                </span>
-                <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+            <div>
+                <input type="text" id="doc-title" value="مستند بدون عنوان" class="font-bold text-base text-slate-800 bg-transparent hover:bg-slate-100 focus:bg-white focus:ring-2 focus:ring-sky-500 px-2 py-0.5 rounded-lg outline-none transition w-48 sm:w-64">
+                <div class="flex items-center gap-2 text-xs text-slate-400 px-2">
+                    <span id="save-status" class="text-emerald-600 font-medium">✓ محفوظ تلقائياً</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="newDocument()" title="مستند جديد" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                <i data-lucide="file-plus" class="w-4 h-4 text-sky-500"></i>
+                <span class="hidden sm:inline">جديد</span>
+            </button>
+            <button onclick="downloadDoc()" title="تنزيل كملف نصي/HTML" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                <i data-lucide="download" class="w-4 h-4 text-sky-500"></i>
+                <span class="hidden sm:inline">حفظ الملف</span>
+            </button>
+            <button onclick="window.print()" class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm shadow-sky-500/20 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>طباعة / PDF</span>
             </button>
         </div>
+    </header>
 
-        <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="flex items-center justify-between px-2 py-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl">
-                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 px-1">الحالة</span>
-                <span id="status-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 text-xs font-bold">جاهز للحوار</span>
-            </div>
-        </div>
-    </aside>
+    <!-- شريط أدوات التنسيق (مثل Word) -->
+    <div id="toolbar-container" class="bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-1.5 overflow-x-auto z-10 shadow-sm">
+        
+        <!-- تراجع وإعادة -->
+        <button onclick="formatDoc('undo')" title="تراجع" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 transition shrink-0">
+            <i data-lucide="undo-2" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('redo')" title="إعادة" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 transition shrink-0">
+            <i data-lucide="redo-2" class="w-4 h-4"></i>
+        </button>
 
-    <!-- المحتوى الرئيسي -->
-    <div class="flex-1 flex flex-col h-full relative bg-white dark:bg-[#0f172a] min-w-0">
+        <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-        <header class="h-16 flex items-center justify-between px-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#1e293b]/80 backdrop-blur-md z-10">
-            <div class="flex items-center gap-3">
-                <button id="toggle-sidebar" class="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl text-slate-600 dark:text-slate-300 transition md:hidden">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-                <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 rounded-full bg-slate-400 animate-pulse"></div>
-                    <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Bloxy AI</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button id="theme-toggle" title="تغيير المظهر" class="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl text-slate-600 dark:text-slate-300 transition">
-                    <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
-                </button>
-                <button id="clear-chat-btn" title="مسح المحادثة" class="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-red-500 transition">
-                    <i data-lucide="trash-2" class="w-5 h-5"></i>
-                </button>
-            </div>
-        </header>
+        <!-- نوع الخط -->
+        <select onchange="formatDoc('fontName', this.value)" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-2.5 py-1.5 outline-none focus:border-sky-500 shrink-0 cursor-pointer">
+            <option value="IBM Plex Sans Arabic">خط IBM العربي</option>
+            <option value="Cairo">خط القاهرة (Cairo)</option>
+            <option value="Tajawal">خط تجوال (Tajawal)</option>
+            <option value="Amiri">خط أميري (نسخ)</option>
+            <option value="Arial">Arial</option>
+        </select>
 
-        <main id="chat-container" class="flex-1 overflow-y-auto px-4 py-6 scroll-smooth">
-            <div id="messages-wrapper" class="max-w-3xl mx-auto space-y-6">
-                <div id="welcome-screen" class="text-center py-16 space-y-6">
-                    <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-3xl mx-auto flex items-center justify-center shadow-inner">
-                        <i data-lucide="mic" class="w-8 h-8"></i>
-                    </div>
-                    <div class="space-y-2">
-                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">أهلاً بك، تحدث معي!</h1>
-                        <p class="text-slate-500 dark:text-slate-400 text-base max-w-md mx-auto">اضغط على زر الميكروفون وتحدث بصوتك، وسأرد عليك مباشرة.</p>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-right pt-4">
-                        <button data-prompt="أهلاً Bloxy، كيف حالك اليوم؟" class="prompt-btn p-4 bg-white dark:bg-[#1e293b] hover:border-blue-500 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300 transition shadow-sm flex items-center justify-between group">
-                            <span>👋 ابدأ محادثة ودية</span>
-                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition"></i>
-                        </button>
-                        <button data-prompt="احكي لي نكتة سريعة ومضحكة" class="prompt-btn p-4 bg-white dark:bg-[#1e293b] hover:border-blue-500 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300 transition shadow-sm flex items-center justify-between group">
-                            <span>😂 اطلب نكتة أو طرافة</span>
-                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </main>
+        <!-- حجم الخط -->
+        <select onchange="formatDoc('fontSize', this.value)" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-2 py-1.5 outline-none focus:border-sky-500 shrink-0 cursor-pointer">
+            <option value="2">صغير</option>
+            <option value="3" selected>عادي</option>
+            <option value="4">متوسط</option>
+            <option value="5">كبير</option>
+            <option value="6">عنوان فرعي</option>
+            <option value="7">عنوان رئيسي</option>
+        </select>
 
-        <footer class="p-4 bg-white/80 dark:bg-[#1e293b]/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 transition-colors duration-300">
-            <div class="max-w-3xl mx-auto">
-                <div class="bg-slate-100 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700/80 focus-within:border-slate-400 focus-within:bg-white dark:focus-within:bg-[#1e293b] rounded-3xl p-3 shadow-sm transition-all">
+        <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-                    <div id="image-preview-container" class="hidden px-2 pb-2 relative w-fit">
-                        <img id="image-preview" src="" alt="معاينة" class="h-20 w-20 object-cover rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                        <button id="remove-image-btn" class="absolute -top-2 -left-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 rounded-full p-1 shadow-md transition">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
+        <!-- عريض، مائل، تسطير، يتوسطه خط -->
+        <button onclick="formatDoc('bold')" title="عريض (Bold)" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 font-bold transition shrink-0">
+            <i data-lucide="bold" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('italic')" title="مائل (Italic)" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="italic" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('underline')" title="تحته خط (Underline)" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="underline" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('strikeThrough')" title="يتوسطه خط" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="strikethrough" class="w-4 h-4"></i>
+        </button>
 
-                    <textarea id="user-input" rows="1" placeholder="تحدث أو اكتب رسالتك هنا..." class="w-full bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3 py-1.5 focus:outline-none resize-none max-h-40 text-base leading-relaxed"></textarea>
+        <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-                    <div class="flex items-center justify-between px-1.5 pt-2">
-                        <div class="flex items-center gap-1.5">
-                            <label title="إرفاق صورة" class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-blue-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-2xl cursor-pointer transition">
-                                <i data-lucide="image" class="w-5 h-5"></i>
-                                <input type="file" id="image-input" accept="image/*" class="hidden">
-                            </label>
-                            <button id="mic-btn" title="تحدث بالصوت" class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-blue-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-2xl transition">
-                                <i data-lucide="mic" class="w-5 h-5"></i>
-                            </button>
-                            <span id="recording-status" class="hidden text-xs text-blue-500 font-bold animate-pulse mr-1">جاري الاستماع لحديثك...</span>
-                        </div>
-                        <button id="send-btn" class="bg-blue-500 hover:bg-blue-600 disabled:opacity-50 text-white p-2.5 rounded-2xl transition flex items-center justify-center shadow-md shadow-blue-500/20">
-                            <i data-lucide="arrow-up" class="w-5 h-5"></i>
-                        </button>
-                    </div>
-                </div>
-                <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 mt-2">Bloxy AI • جاهز للحوار الصوتي المباشر</p>
-            </div>
-        </footer>
+        <!-- لون النص ولون التظليل -->
+        <label title="لون النص" class="flex items-center gap-1 p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
+            <i data-lucide="baseline" class="w-4 h-4 text-slate-700"></i>
+            <input type="color" onchange="formatDoc('foreColor', this.value)" value="#000000" class="w-5 h-5 border-0 bg-transparent cursor-pointer">
+        </label>
+
+        <label title="لون التظليل (Highlighter)" class="flex items-center gap-1 p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
+            <i data-lucide="highlighter" class="w-4 h-4 text-amber-500"></i>
+            <input type="color" onchange="formatDoc('hiliteColor', this.value)" value="#fef08a" class="w-5 h-5 border-0 bg-transparent cursor-pointer">
+        </label>
+
+        <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
+
+        <!-- محاذاة النص -->
+        <button onclick="formatDoc('justifyRight')" title="محاذاة لليمين" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="align-right" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('justifyCenter')" title="توسيط" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="align-center" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('justifyLeft')" title="محاذاة لليسار" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="align-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
+
+        <!-- القوائم -->
+        <button onclick="formatDoc('insertUnorderedList')" title="قائمة نقطية" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="list" class="w-4 h-4"></i>
+        </button>
+        <button onclick="formatDoc('insertOrderedList')" title="قائمة مرقمة" class="p-2 hover:bg-sky-50 hover:text-sky-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="list-ordered" class="w-4 h-4"></i>
+        </button>
+
+        <!-- مسح التنسيق -->
+        <button onclick="formatDoc('removeFormat')" title="مسح التنسيق" class="p-2 hover:bg-red-50 hover:text-red-500 rounded-lg text-slate-600 transition shrink-0">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+        </button>
     </div>
+
+    <!-- منطقة العمل والورقة -->
+    <main id="workspace" class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100">
+        <div id="editor" contenteditable="true" class="a4-paper" spellcheck="false">
+            <h1 style="text-align: center; color: #0284c7;"><b>بسم الله الرحمن الرحيم</b></h1>
+            <p><br></p>
+            <p>ابدأ بكتابة مستندك هنا... يمكنك تغيير الألوان، الخطوط، المحاذاة، أو طباعة الورقة مباشرة من الزر بالأعلى.</p>
+        </div>
+    </main>
+
+    <!-- الشريط السفلي لعد الكلمات -->
+    <footer id="status-bar" class="bg-white border-t border-slate-200 px-4 py-1.5 text-xs text-slate-500 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <span id="word-count">الكلمات: 0</span>
+            <span id="char-count">الأحرف: 0</span>
+        </div>
+        <span>صفحة A4</span>
+    </footer>
 
     <script>
         lucide.createIcons();
 
-        const $ = (id) => document.getElementById(id);
-        const htmlEl = document.documentElement;
-        const themeIcon = $('theme-icon');
-        const chatContainer = $('chat-container');
-        const messagesWrapper = $('messages-wrapper');
-        const welcomeScreen = $('welcome-screen');
-        const userInput = $('user-input');
-        const sendBtn = $('send-btn');
-        const imageInput = $('image-input');
-        const imagePreviewContainer = $('image-preview-container');
-        const imagePreview = $('image-preview');
-        const micBtn = $('mic-btn');
-        const recordingStatus = $('recording-status');
-        const sidebar = $('sidebar');
-        const statusBadge = $('status-badge');
+        const editor = document.getElementById('editor');
+        const docTitle = document.getElementById('doc-title');
+        const saveStatus = document.getElementById('save-status');
+        const wordCountEl = document.getElementById('word-count');
+        const charCountEl = document.getElementById('char-count');
 
-        const SYSTEM_PROMPT = 'أنت Bloxy AI، مساعد ذكي تتكلم بلهجة خليجية بسيطة وردودك قصيرة وواضحة. جاوب مباشرة على آخر رسالة من المستخدم ولا تكرر التحية ولا تقول "يا هلا" إلا في أول رسالة.';
-        const API_URL = 'https://text.pollinations.ai/openai';
-
-        let selectedImage = null;   // data URL مضغوطة
-        let history = [];           // ذاكرة المحادثة
-        let busy = false;
-
-        /* ---------- المظهر ---------- */
-        function applyTheme(dark) {
-            htmlEl.classList.toggle('dark', dark);
-            themeIcon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
-            lucide.createIcons();
-            try { localStorage.setItem('bloxy-theme', dark ? 'dark' : 'light'); } catch (e) {}
-        }
-        let savedTheme = null;
-        try { savedTheme = localStorage.getItem('bloxy-theme'); } catch (e) {}
-        applyTheme(savedTheme === 'dark');
-        $('theme-toggle').addEventListener('click', () => applyTheme(!htmlEl.classList.contains('dark')));
-
-        /* ---------- القائمة الجانبية (جوال) ---------- */
-        const mobileClasses = ['max-md:fixed', 'max-md:inset-y-0', 'max-md:right-0', 'max-md:z-50'];
-        function toggleSidebar(force) {
-            const open = force !== undefined ? force : sidebar.classList.contains('hidden');
-            sidebar.classList.toggle('hidden', !open);
-            sidebar.classList.toggle('flex', open);
-            mobileClasses.forEach(c => sidebar.classList.toggle(c, open));
-        }
-        $('toggle-sidebar').addEventListener('click', () => toggleSidebar());
-
-        /* ---------- حقل الإدخال ---------- */
-        userInput.addEventListener('input', function () {
-            this.style.height = 'auto';
-            this.style.height = this.scrollHeight + 'px';
-        });
-        userInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-                e.preventDefault();
-                sendMessage();
-            }
-        });
-        document.querySelectorAll('.prompt-btn').forEach(b =>
-            b.addEventListener('click', () => { userInput.value = b.dataset.prompt; userInput.focus(); })
-        );
-
-        /* ---------- الصوت: إدخال ---------- */
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'ar-SA';
-            recognition.interimResults = false;
-            let isRecording = false;
-
-            const stopUI = () => {
-                isRecording = false;
-                micBtn.classList.remove('recording-active');
-                recordingStatus.classList.add('hidden');
-            };
-
-            micBtn.addEventListener('click', () => {
-                try {
-                    if (isRecording) recognition.stop();
-                    else recognition.start();
-                } catch (e) { console.warn(e); stopUI(); }
-            });
-
-            recognition.onstart = () => {
-                isRecording = true;
-                micBtn.classList.add('recording-active');
-                recordingStatus.classList.remove('hidden');
-            };
-            recognition.onresult = (event) => {
-                userInput.value = event.results[0][0].transcript;
-                userInput.dispatchEvent(new Event('input'));
-                sendMessage();
-            };
-            recognition.onerror = (e) => {
-                stopUI();
-                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-                    appendMessage('ai', 'ما قدرت أستخدم الميكروفون، فعّل الإذن من إعدادات المتصفح.', { error: true });
-                }
-            };
-            recognition.onend = stopUI;
-        } else {
-            micBtn.style.display = 'none';
+        // تنفيذ أوامر التنسيق
+        function formatDoc(cmd, value = null) {
+            document.execCommand(cmd, false, value);
+            editor.focus();
+            saveData();
         }
 
-        /* ---------- الصوت: إخراج ---------- */
-        function cleanForSpeech(text) {
-            return text
-                .replace(/```[\s\S]*?```/g, ' ')
-                .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
-                .replace(/[*_#`>~|\[\]{}]/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-        function speakText(text) {
-            if (!('speechSynthesis' in window)) return;
-            const clean = cleanForSpeech(text);
-            if (!clean) return;
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(clean);
-            u.lang = 'ar-SA';
-            u.rate = 1.0;
-            window.speechSynthesis.speak(u);
+        // تحديث عداد الكلمات والحفظ التلقائي
+        function updateStatsAndSave() {
+            const text = editor.innerText.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            wordCountEl.textContent = `الكلمات: ${words}`;
+            charCountEl.textContent = `الأحرف: ${text.length}`;
+            
+            saveStatus.textContent = 'جاري الحفظ...';
+            saveStatus.classList.replace('text-emerald-600', 'text-amber-500');
+            
+            clearTimeout(window.saveTimeout);
+            window.saveTimeout = setTimeout(saveData, 600);
         }
 
-        /* ---------- الصور (ضغط + معاينة) ---------- */
-        function compressImage(file, maxSize = 512) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = reject;
-                reader.onload = () => {
-                    const img = new Image();
-                    img.onerror = reject;
-                    img.onload = () => {
-                        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.round(img.width * scale);
-                        canvas.height = Math.round(img.height * scale);
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.6));
-                    };
-                    img.src = reader.result;
-                };
-                reader.readAsDataURL(file);
-            });
+        function saveData() {
+            localStorage.setItem('bloxy_doc_content', editor.innerHTML);
+            localStorage.setItem('bloxy_doc_title', docTitle.value);
+            saveStatus.textContent = '✓ محفوظ تلقائياً';
+            saveStatus.classList.replace('text-amber-500', 'text-emerald-600');
         }
 
-        imageInput.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            try {
-                selectedImage = await compressImage(file);
-                imagePreview.src = selectedImage;
-                imagePreviewContainer.classList.remove('hidden');
-            } catch (err) {
-                appendMessage('ai', 'ما قدرت أقرأ الصورة، جرب صورة ثانية.', { error: true });
-            }
+        // استرجاع المستند المحفوظ عند فتح الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedContent = localStorage.getItem('bloxy_doc_content');
+            const savedTitle = localStorage.getItem('bloxy_doc_title');
+            if (savedContent) editor.innerHTML = savedContent;
+            if (savedTitle) docTitle.value = savedTitle;
+            updateStatsAndSave();
         });
 
-        function clearImage() {
-            selectedImage = null;
-            imageInput.value = '';
-            imagePreviewContainer.classList.add('hidden');
-        }
-        $('remove-image-btn').addEventListener('click', clearImage);
+        editor.addEventListener('input', updateStatsAndSave);
+        docTitle.addEventListener('input', saveData);
 
-        /* ---------- عرض الرسائل (بدون innerHTML للنصوص = آمن) ---------- */
-        function el(tag, className, text) {
-            const e = document.createElement(tag);
-            if (className) e.className = className;
-            if (text !== undefined) e.textContent = text;
-            return e;
-        }
-
-        function appendMessage(role, text, opts = {}) {
-            const { imageUrl = null, loading = false, error = false } = opts;
-            welcomeScreen.style.display = 'none';
-
-            const row = el('div', `flex flex-col ${role === 'user' ? 'items-end' : 'items-start'}`);
-
-            if (role === 'user') {
-                const bubble = el('div', 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-slate-100 px-4 py-3 rounded-3xl rounded-tl-sm max-w-[85%] space-y-2');
-                if (imageUrl) {
-                    const img = el('img', 'max-h-64 rounded-2xl border border-slate-200 dark:border-slate-600');
-                    img.src = imageUrl;
-                    bubble.appendChild(img);
-                }
-                if (text) bubble.appendChild(el('p', 'leading-relaxed whitespace-pre-wrap text-[15px]', text));
-                row.appendChild(bubble);
-            } else {
-                const box = el('div', 'w-full max-w-[90%] space-y-2.5 py-2');
-                const head = el('div', 'flex items-center gap-2');
-                head.appendChild(el('span', 'text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg', 'Bloxy AI'));
-                box.appendChild(head);
-
-                const color = error ? 'text-red-500' : loading ? 'animate-pulse text-slate-400' : 'text-slate-800 dark:text-slate-200';
-                const body = el('div', `${color} leading-relaxed whitespace-pre-wrap text-[15px]`, text);
-                if (loading) body.id = 'ai-loading-text';
-                box.appendChild(body);
-
-                if (!loading && !error) {
-                    const actions = el('div', 'flex items-center gap-2 pt-1');
-                    const btnClass = 'p-2 text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex items-center gap-1 text-xs';
-
-                    const speakBtn = el('button', btnClass);
-                    speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i> استماع للصوت';
-                    speakBtn.addEventListener('click', () => speakText(text));
-
-                    const copyBtn = el('button', btnClass);
-                    copyBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i> نسخ';
-                    copyBtn.addEventListener('click', () => {
-                        navigator.clipboard?.writeText(text).catch(() => {});
-                    });
-
-                    actions.append(speakBtn, copyBtn);
-                    box.appendChild(actions);
-                }
-                row.appendChild(box);
-            }
-
-            if (loading) row.id = 'ai-loading-msg';
-            messagesWrapper.appendChild(row);
-            lucide.createIcons();
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-
-        }
-
-        function removeLoading() {
-            const l = $('ai-loading-msg');
-            if (l) l.remove();
-        }
-
-        function setBusy(v) {
-            busy = v;
-            sendBtn.disabled = v;
-            statusBadge.textContent = v ? 'يفكر...' : 'جاهز للحوار';
-        }
-
-        /* ---------- الاتصال بالذكاء الاصطناعي ---------- */
-        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-        let lastRequestAt = 0;
-        let nextAllowedAt = 0;
-        const MIN_GAP = 15000; // الخدمة المجانية تسمح تقريباً بطلب كل 15 ثانية
-
-        function setLoadingText(t) {
-            const e = $('ai-loading-text');
-            if (e) e.textContent = t;
-        }
-
-        async function requestWithRetry(messages) {
-            let lastErr;
-            for (let attempt = 0; attempt < 5; attempt++) {
-                const wait = Math.min(30000, Math.max(MIN_GAP - (Date.now() - lastRequestAt), nextAllowedAt - Date.now()));
-                if (wait > 0) {
-                    setLoadingText('الخدمة مشغولة، لحظة...');
-                    await sleep(wait);
-                }
-                setLoadingText('جاري التفكير...');
-                try {
-                    lastRequestAt = Date.now();
-                    const res = await fetch(API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ model: 'openai', messages })
-                    });
-                    if (!res.ok) {
-                        const err = new Error('HTTP ' + res.status);
-                        if (res.status === 402 || res.status === 429) {
-                            // تجاوز حد الطلبات المجانية: ننتظر المدة اللي تحددها الخدمة
-                            const ra = parseInt(res.headers.get('Retry-After'), 10);
-                            nextAllowedAt = Date.now() + (ra > 0 ? ra * 1000 : MIN_GAP);
-                        } else if (res.status >= 400 && res.status < 500) {
-                            err.fatal = true;
-                        }
-                        throw err;
-                    }
-                    const data = await res.json();
-                    const reply = data?.choices?.[0]?.message?.content?.trim();
-                    if (!reply) throw new Error('empty reply');
-                    return reply;
-                } catch (e) {
-                    console.warn('attempt', attempt + 1, e);
-                    lastErr = e;
-                    if (e.fatal) break;
-                }
-            }
-            throw lastErr;
-        }
-
-        async function askAI(promptText, image) {
-            const content = image
-                ? [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: image } }]
-                : promptText;
-
-            const messages = [
-                { role: 'system', content: SYSTEM_PROMPT },
-                ...history.slice(-20),
-                { role: 'user', content }
-            ];
-
-            const reply = await requestWithRetry(messages);
-
-            // نحفظ النص فقط في الذاكرة (بدون الصورة لتخفيف الحجم)
-            history.push({ role: 'user', content: image ? `[صورة مرفقة] ${promptText}` : promptText });
-            history.push({ role: 'assistant', content: reply });
-            return reply;
-        }
-
-        async function sendMessage() {
-            if (busy) return;
-            const text = userInput.value.trim();
-            if (!text && !selectedImage) return;
-
-            const image = selectedImage;
-            const promptText = text || 'ما هذا؟';
-
-            userInput.value = '';
-            userInput.style.height = 'auto';
-            clearImage();
-
-            appendMessage('user', text, { imageUrl: image });
-            appendMessage('ai', 'جاري التفكير...', { loading: true });
-            setBusy(true);
-
-            try {
-                const reply = await askAI(promptText, image);
-                removeLoading();
-                appendMessage('ai', reply);
-            } catch (err) {
-                console.error(err);
-                removeLoading();
-                appendMessage('ai', 'صار خطأ في الاتصال (' + (err && err.message ? err.message : 'غير معروف') + ')، جرب مرة ثانية.', { error: true });
-            } finally {
-                setBusy(false);
+        // مستند جديد
+        function newDocument() {
+            if (confirm('هل تريد فتح ورقة جديدة؟ سيتم مسح النص الحالي.')) {
+                editor.innerHTML = '<p><br></p>';
+                docTitle.value = 'مستند بدون عنوان';
+                saveData();
+                updateStatsAndSave();
             }
         }
 
-        /* ---------- محادثة جديدة / مسح ---------- */
-        function resetChat() {
-            window.speechSynthesis?.cancel();
-            history = [];
-            clearImage();
-            [...messagesWrapper.children].forEach(c => { if (c !== welcomeScreen) c.remove(); });
-            welcomeScreen.style.display = '';
-            toggleSidebar(false);
+        // تنزيل المستند كملف Word (.doc) يفتح في مايكروسوفت وورد!
+        function downloadDoc() {
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Document</title></head><body dir='rtl'>";
+            const footer = "</body></html>";
+            const sourceHTML = header + editor.innerHTML + footer;
+            
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = `${docTitle.value || 'مستند'}.doc`;
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
         }
-
-        sendBtn.addEventListener('click', sendMessage);
-        $('new-chat-btn').addEventListener('click', resetChat);
-        $('clear-chat-btn').addEventListener('click', resetChat);
     </script>
 </body>
 </html>

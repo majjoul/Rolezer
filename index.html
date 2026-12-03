@@ -1,42 +1,68 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no">
 <head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bloxy Docs Pro - محرر المستندات الاحترافي</title>
+    <title>Bloxy Docs - Word Processor</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; }
         
-        /* تصميم ورقة A4 احترافية */
+        /* مسطرة علوية مثل Word */
+        .word-ruler {
+            width: 210mm;
+            height: 24px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-bottom: none;
+            margin: 1.5rem auto 0 auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 0 25mm;
+            font-size: 9px;
+            color: #94a3b8;
+            user-select: none;
+            border-radius: 6px 6px 0 0;
+        }
+
+        /* ورقة A4 الحقيقية */
         .a4-paper {
             width: 210mm;
             min-height: 297mm;
             background: white;
             box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 4px 10px -4px rgba(0, 0, 0, 0.04);
             padding: 25mm;
-            margin: 2rem auto;
+            margin: 0 auto 3rem auto;
             outline: none;
-            color: #1e293b;
-            line-height: 1.9;
+            color: #0f172a;
+            line-height: 1.8;
             font-size: 16px;
-            border-radius: 6px;
-            position: relative;
+            border: 1px solid #e2e8f0;
             transform-origin: top center;
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, padding 0.2s ease, background-color 0.2s ease;
         }
 
-        /* رسالة ترحيبية تختفي عند الكتابة */
+        /* إطار رسمي للورقة عند التفعيل */
+        .paper-bordered {
+            outline: 2px solid #1e293b !important;
+            outline-offset: -12mm;
+        }
+
+        /* النص التوضيحي بالانجليزي ويختفي عند الكتابة */
         .a4-paper[contenteditable="true"]:empty:before {
             content: "Type your document here...";
             color: #94a3b8;
             pointer-events: none;
             display: block;
+            direction: ltr;
+            text-align: left;
         }
 
-        /* تنسيق الجداول والصور داخل الورقة */
+        /* تنسيق الجداول والصور */
         .a4-paper table {
             width: 100%;
             border-collapse: collapse;
@@ -48,85 +74,82 @@
             min-width: 60px;
         }
         .a4-paper th {
-            background-color: #f8fafc;
+            background-color: #f1f5f9;
             font-weight: 700;
-            color: #0f172a;
         }
         .a4-paper img {
             max-width: 100%;
             height: auto;
-            border-radius: 8px;
+            border-radius: 6px;
             margin: 12px 0;
-            display: inline-block;
         }
 
-        /* تخصيص الطباعة */
+        /* إعدادات الطباعة النظيفة */
         @media print {
             body { background: white !important; }
-            #top-header, #toolbar-container, #status-bar { display: none !important; }
+            #top-header, #toolbar-container, #status-bar, .word-ruler { display: none !important; }
             #workspace { padding: 0 !important; background: white !important; overflow: visible !important; }
             .a4-paper {
                 box-shadow: none !important;
+                border: none !important;
                 margin: 0 !important;
-                padding: 15mm !important;
                 width: 100% !important;
                 transform: scale(1) !important;
             }
         }
 
-        /* شريط تمرير أنيق */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+<body class="bg-[#F3F4F6] text-slate-800 h-screen flex flex-col overflow-hidden">
 
     <!-- الشريط العلوي -->
-    <header id="top-header" class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between z-20 shadow-sm">
+    <header id="top-header" class="bg-white border-b border-slate-200 px-6 py-2.5 flex items-center justify-between z-20">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-blue-600/20">
+            <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-sm">
                 <i data-lucide="file-text" class="w-5 h-5"></i>
             </div>
             <div>
                 <div class="flex items-center gap-2">
-                    <input type="text" id="doc-title" value="مستند بدون عنوان" class="font-bold text-base text-slate-800 bg-transparent hover:bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 px-2.5 py-0.5 rounded-lg outline-none transition w-64">
-                    <span class="px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-600 rounded-md border border-blue-200">PRO</span>
+                    <input type="text" id="doc-title" value="Untitled Document" class="font-bold text-base text-slate-800 bg-transparent hover:bg-slate-100 focus:bg-white focus:ring-2 focus:ring-blue-500 px-2 py-0.5 rounded-lg outline-none transition w-64">
+                    <span class="px-2 py-0.5 text-[10px] font-extrabold bg-blue-50 text-blue-600 rounded border border-blue-200 tracking-wider">DOCS</span>
                 </div>
-                <div class="flex items-center gap-3 text-xs text-slate-400 px-2.5 pt-0.5">
+                <div class="flex items-center gap-3 text-xs text-slate-400 px-2">
                     <span id="save-status" class="text-emerald-600 font-medium">✓ محفوظ تلقائياً</span>
                 </div>
             </div>
         </div>
 
         <div class="flex items-center gap-2">
-            <!-- قائمة القوالب الجاهزة -->
-            <div class="relative">
-                <select id="template-select" onchange="applyTemplate(this.value)" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-3 py-2 outline-none cursor-pointer transition">
-                    <option value="">✨ قوالب جاهزة...</option>
-                    <option value="cv">📄 سيرة ذاتية (CV)</option>
-                    <option value="letter">✉️ خطاب رسمي</option>
-                    <option value="schedule">📅 جدول مهام أسبوعي</option>
-                </select>
-            </div>
+            <!-- القوالب -->
+            <select id="template-select" onchange="applyTemplate(this.value)" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-3 py-2 outline-none cursor-pointer transition">
+                <option value="">✨ قوالب جاهزة</option>
+                <option value="cv">📄 سيرة ذاتية (CV)</option>
+                <option value="letter">✉️ خطاب رسمي</option>
+                <option value="schedule">📅 جدول أسبوعي</option>
+            </select>
 
-            <button onclick="newDocument()" title="مستند جديد" class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+            <button onclick="newDocument()" class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-xl transition">
                 <i data-lucide="file-plus" class="w-4 h-4 text-blue-600"></i>
                 <span>جديد</span>
             </button>
-            <button onclick="downloadDoc()" title="تنزيل كملف Word" class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+
+            <button onclick="downloadDoc()" class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-xl transition">
                 <i data-lucide="download" class="w-4 h-4 text-blue-600"></i>
-                <span>حفظ Word</span>
+                <span>تصدير Word (.doc)</span>
             </button>
-            <button onclick="window.print()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm shadow-blue-600/20 transition">
+
+            <button onclick="window.print()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition">
                 <i data-lucide="printer" class="w-4 h-4"></i>
                 <span>طباعة / PDF</span>
             </button>
         </div>
     </header>
 
-    <!-- شريط أدوات التنسيق المتكامل -->
+    <!-- شريط الأدوات الرئيسي -->
     <div id="toolbar-container" class="bg-white border-b border-slate-200 px-6 py-2 flex items-center gap-1.5 overflow-x-auto z-10 shadow-sm">
         
         <!-- تراجع وإعادة -->
@@ -140,34 +163,36 @@
         <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
         <!-- نوع الخط -->
-        <select onchange="formatDoc('fontName', this.value)" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 shrink-0 cursor-pointer font-medium">
-            <option value="IBM Plex Sans Arabic">IBM العربي</option>
-            <option value="Cairo">القاهرة (Cairo)</option>
-            <option value="Tajawal">تجوال (Tajawal)</option>
-            <option value="Amiri">أميري (Amiri)</option>
+        <select onchange="formatDoc('fontName', this.value)" title="نوع الخط" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 shrink-0 cursor-pointer font-medium">
+            <option value="IBM Plex Sans Arabic">IBM Arabic</option>
+            <option value="Inter">Inter (English)</option>
+            <option value="Cairo">Cairo (القاهرة)</option>
+            <option value="Tajawal">Tajawal (تجوال)</option>
+            <option value="Amiri">Amiri (أميري)</option>
             <option value="Arial">Arial</option>
         </select>
 
         <!-- حجم الخط -->
-        <select onchange="formatDoc('fontSize', this.value)" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-2 py-1.5 outline-none focus:border-blue-500 shrink-0 cursor-pointer font-medium">
-            <option value="2">صغير</option>
-            <option value="3" selected>عادي</option>
-            <option value="4">متوسط</option>
-            <option value="5">كبير</option>
-            <option value="6">عنوان فرعي</option>
-            <option value="7">عنوان رئيسي</option>
+        <select onchange="formatDoc('fontSize', this.value)" title="حجم الخط" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-2 py-1.5 outline-none focus:border-blue-500 shrink-0 cursor-pointer font-medium">
+            <option value="1">10pt</option>
+            <option value="2">12pt</option>
+            <option value="3" selected>14pt (عادي)</option>
+            <option value="4">16pt</option>
+            <option value="5">20pt (كبير)</option>
+            <option value="6">24pt (عنوان)</option>
+            <option value="7">32pt (رئيسي)</option>
         </select>
 
         <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-        <!-- تنسيق النصوص -->
-        <button onclick="formatDoc('bold')" title="عريض (Bold)" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
+        <!-- تنسيق النص -->
+        <button onclick="formatDoc('bold')" title="عريض (Ctrl+B)" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
             <i data-lucide="bold" class="w-4 h-4"></i>
         </button>
-        <button onclick="formatDoc('italic')" title="مائل (Italic)" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
+        <button onclick="formatDoc('italic')" title="مائل (Ctrl+I)" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
             <i data-lucide="italic" class="w-4 h-4"></i>
         </button>
-        <button onclick="formatDoc('underline')" title="تحته خط (Underline)" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
+        <button onclick="formatDoc('underline')" title="تسطير (Ctrl+U)" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
             <i data-lucide="underline" class="w-4 h-4"></i>
         </button>
         <button onclick="formatDoc('strikeThrough')" title="يتوسطه خط" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
@@ -177,19 +202,19 @@
         <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
         <!-- الألوان -->
-        <label title="لون النص" class="flex items-center gap-1 p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
+        <label title="لون الخط" class="flex items-center gap-1 p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
             <i data-lucide="baseline" class="w-4 h-4 text-slate-700"></i>
-            <input type="color" onchange="formatDoc('foreColor', this.value)" value="#1e293b" class="w-5 h-5 border-0 bg-transparent cursor-pointer">
+            <input type="color" onchange="formatDoc('foreColor', this.value)" value="#0f172a" class="w-5 h-5 border-0 bg-transparent cursor-pointer">
         </label>
 
-        <label title="لون التظليل" class="flex items-center gap-1 p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
+        <label title="لون التظليل (Highlight)" class="flex items-center gap-1 p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
             <i data-lucide="highlighter" class="w-4 h-4 text-amber-500"></i>
             <input type="color" onchange="formatDoc('hiliteColor', this.value)" value="#fef08a" class="w-5 h-5 border-0 bg-transparent cursor-pointer">
         </label>
 
         <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-        <!-- محاذاة النص -->
+        <!-- المحاذاة -->
         <button onclick="formatDoc('justifyRight')" title="محاذاة لليمين" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
             <i data-lucide="align-right" class="w-4 h-4"></i>
         </button>
@@ -199,14 +224,17 @@
         <button onclick="formatDoc('justifyLeft')" title="محاذاة لليسار" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
             <i data-lucide="align-left" class="w-4 h-4"></i>
         </button>
+        <button onclick="formatDoc('justifyFull')" title="ضبط النص" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="align-justify" class="w-4 h-4"></i>
+        </button>
 
         <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-        <!-- اتجاه الورقة (عربي / إنجليزي) -->
-        <button onclick="setDirection('rtl')" title="اتجاه عربي (من اليمين لليسار)" class="px-2 py-1.5 text-xs font-bold hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-600 transition shrink-0 border border-slate-200">
+        <!-- اتجاه الكتابة -->
+        <button onclick="setDirection('rtl')" title="اتجاه عربي (RTL)" class="px-2 py-1 text-xs font-bold hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-600 transition shrink-0 border border-slate-200">
             RTL
         </button>
-        <button onclick="setDirection('ltr')" title="اتجاه إنجليزي (من اليسار لليمين)" class="px-2 py-1.5 text-xs font-bold hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-600 transition shrink-0 border border-slate-200">
+        <button onclick="setDirection('ltr')" title="اتجاه إنجليزي (LTR)" class="px-2 py-1 text-xs font-bold hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-600 transition shrink-0 border border-slate-200">
             LTR
         </button>
 
@@ -222,21 +250,35 @@
 
         <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
 
-        <!-- إدراج صورة وجدول وخط فاصل -->
-        <label title="إدراج صورة من جهازك" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0 cursor-pointer flex items-center gap-1 text-xs font-medium">
+        <!-- إدراج صورة وجدول -->
+        <label title="إدراج صورة" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0 cursor-pointer flex items-center gap-1 text-xs font-semibold">
             <i data-lucide="image-plus" class="w-4 h-4 text-blue-600"></i>
             <span>صورة</span>
             <input type="file" id="insert-image-input" accept="image/*" class="hidden">
         </label>
 
-        <button onclick="insertTable()" title="إدراج جدول" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0 flex items-center gap-1 text-xs font-medium">
+        <button onclick="insertTable()" title="إدراج جدول" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0 flex items-center gap-1 text-xs font-semibold">
             <i data-lucide="table" class="w-4 h-4 text-blue-600"></i>
             <span>جدول</span>
         </button>
 
-        <button onclick="formatDoc('insertHorizontalRule')" title="إدراج خط فاصل" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
-            <i data-lucide="minus" class="w-4 h-4"></i>
+        <div class="h-5 w-[1px] bg-slate-200 mx-1 shrink-0"></div>
+
+        <!-- إعدادات الورقة (الهوامش، الإطار، لون الورقة) -->
+        <select onchange="setMargins(this.value)" title="هوامش الصفحة" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg px-2 py-1.5 outline-none cursor-pointer shrink-0 font-medium">
+            <option value="25mm">هوامش عادية</option>
+            <option value="12mm">هوامش ضيقة</option>
+            <option value="35mm">هوامش عريضة</option>
+        </select>
+
+        <button onclick="toggleBorder()" title="إطار رسمي للصفحة" class="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-700 transition shrink-0">
+            <i data-lucide="square" class="w-4 h-4"></i>
         </button>
+
+        <label title="لون خلفية الورقة" class="flex items-center p-1.5 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0">
+            <i data-lucide="paint-bucket" class="w-4 h-4 text-slate-600"></i>
+            <input type="color" onchange="editor.style.backgroundColor = this.value" value="#ffffff" class="w-4 h-4 border-0 bg-transparent cursor-pointer ml-1">
+        </label>
 
         <!-- مسح التنسيق -->
         <button onclick="formatDoc('removeFormat')" title="مسح التنسيق" class="p-2 hover:bg-red-50 hover:text-red-500 rounded-lg text-slate-600 transition shrink-0">
@@ -244,26 +286,30 @@
         </button>
     </div>
 
-    <!-- منطقة العمل والورقة -->
-    <main id="workspace" class="flex-1 overflow-y-auto p-8 bg-slate-100">
+    <!-- منطقة العمل والمسطرة والورقة -->
+    <main id="workspace" class="flex-1 overflow-y-auto px-8 pb-12 bg-[#F3F4F6]">
+        <!-- مسطرة قياس مثل Microsoft Word -->
+        <div id="ruler" class="word-ruler">
+            <span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>21cm</span>
+        </div>
+        <!-- الورقة -->
         <div id="editor" contenteditable="true" class="a4-paper" spellcheck="false"></div>
     </main>
 
-    <!-- الشريط السفلي لعد الكلمات والتكبير -->
-    <footer id="status-bar" class="bg-white border-t border-slate-200 px-6 py-2 text-xs text-slate-500 flex items-center justify-between shadow-inner">
+    <!-- الشريط السفلي -->
+    <footer id="status-bar" class="bg-white border-t border-slate-200 px-6 py-2 text-xs text-slate-500 flex items-center justify-between">
         <div class="flex items-center gap-6">
-            <span id="word-count" class="font-medium">الكلمات: 0</span>
+            <span id="word-count" class="font-semibold text-slate-700">الكلمات: 0</span>
             <span id="char-count" class="font-medium">الأحرف: 0</span>
             <span id="read-time" class="font-medium text-blue-600">وقت القراءة: 0 دقيقة</span>
         </div>
 
-        <!-- أزرار الزوم (تكبير وتصغير الورقة) -->
         <div class="flex items-center gap-3">
-            <span class="font-medium text-slate-400 hidden sm:inline">صفحة A4</span>
-            <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
-                <button onclick="changeZoom(-0.1)" title="تصغير" class="hover:text-blue-600 p-0.5"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+            <span class="font-medium text-slate-400">A4 (210 × 297 mm)</span>
+            <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                <button onclick="changeZoom(-0.1)" title="تصغير" class="hover:text-blue-600"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
                 <span id="zoom-level" class="font-bold text-slate-700 w-10 text-center">100%</span>
-                <button onclick="changeZoom(0.1)" title="تكبير" class="hover:text-blue-600 p-0.5"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+                <button onclick="changeZoom(0.1)" title="تكبير" class="hover:text-blue-600"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
             </div>
         </div>
     </footer>
@@ -272,6 +318,7 @@
         lucide.createIcons();
 
         const editor = document.getElementById('editor');
+        const ruler = document.getElementById('ruler');
         const docTitle = document.getElementById('doc-title');
         const saveStatus = document.getElementById('save-status');
         const wordCountEl = document.getElementById('word-count');
@@ -282,14 +329,20 @@
 
         let currentZoom = 1.0;
 
-        // تنفيذ أوامر التنسيق
+        // دعم زر Tab داخل المحرر لإضافة مسافة بادئة مثل Word
+        editor.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                document.execCommand('insertHTML', false, '&nbsp;&nbsp;&nbsp;&nbsp;');
+            }
+        });
+
         function formatDoc(cmd, value = null) {
             document.execCommand(cmd, false, value);
             editor.focus();
             saveData();
         }
 
-        // تغيير اتجاه الكتابة (عربي / إنجليزي)
         function setDirection(dir) {
             editor.setAttribute('dir', dir);
             editor.style.textAlign = dir === 'rtl' ? 'right' : 'left';
@@ -297,21 +350,32 @@
             saveData();
         }
 
-        // تكبير وتصغير الورقة
+        function setMargins(margin) {
+            editor.style.padding = margin;
+            ruler.style.padding = `0 ${margin}`;
+            saveData();
+        }
+
+        function toggleBorder() {
+            editor.classList.toggle('paper-bordered');
+            saveData();
+        }
+
         function changeZoom(delta) {
             currentZoom = Math.min(Math.max(0.6, currentZoom + delta), 1.5);
             editor.style.transform = `scale(${currentZoom})`;
+            ruler.style.transform = `scale(${currentZoom})`;
+            ruler.style.transformOrigin = 'bottom center';
             zoomLevelEl.textContent = `${Math.round(currentZoom * 100)}%`;
         }
 
-        // إدراج صورة في المستند
         imageInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = (event) => {
                     editor.focus();
-                    const imgHtml = `<img src="${event.target.result}" alt="صورة مدرجة"><p><br></p>`;
+                    const imgHtml = `<img src="${event.target.result}" alt="Inserted Image"><p><br></p>`;
                     document.execCommand('insertHTML', false, imgHtml);
                     saveData();
                     updateStatsAndSave();
@@ -321,21 +385,20 @@
             imageInput.value = '';
         });
 
-        // إدراج جدول منسق
         function insertTable() {
-            const rows = prompt("كم عدد الصفوف؟", "3");
-            const cols = prompt("كم عدد الأعمدة؟", "3");
+            const rows = prompt("عدد الصفوف (Rows):", "3");
+            const cols = prompt("عدد الأعمدة (Columns):", "3");
             if (!rows || !cols || isNaN(rows) || isNaN(cols)) return;
 
             let tableHtml = '<table><thead><tr>';
             for (let c = 0; c < cols; c++) {
-                tableHtml += `<th>عنوان ${c + 1}</th>`;
+                tableHtml += `<th>العنوان ${c + 1}</th>`;
             }
             tableHtml += '</tr></thead><tbody>';
             for (let r = 0; r < rows - 1; r++) {
                 tableHtml += '<tr>';
                 for (let c = 0; c < cols; c++) {
-                    tableHtml += '<td>نص الخلية</td>';
+                    tableHtml += '<td>بيانات</td>';
                 }
                 tableHtml += '</tr>';
             }
@@ -347,50 +410,48 @@
             updateStatsAndSave();
         }
 
-        // تطبيق القوالب الجاهزة
         function applyTemplate(type) {
             if (!type) return;
-            if (editor.innerText.trim() !== '' && !confirm('سيتم استبدال النص الحالي بالقالب المختار، هل أنت متأكد؟')) {
+            if (editor.innerText.trim() !== '' && !confirm('سيتم استبدال المحتوى الحالي بالقالب، متأكد؟')) {
                 document.getElementById('template-select').value = '';
                 return;
             }
 
             if (type === 'cv') {
-                docTitle.value = 'السيرة الذاتية';
+                docTitle.value = 'السيرة الذاتية - CV';
                 editor.innerHTML = `
-                    <h1 style="color: #2563eb; text-align: center;"><b>الاسم الكامل هنا</b></h1>
-                    <p style="text-align: center; color: #64748b;">المسمى الوظيفي | البريد الإلكتروني | رقم الجوال | المدينة</p>
+                    <h1 style="color: #2563eb; text-align: center;"><b>الاسم الكامل</b></h1>
+                    <p style="text-align: center; color: #64748b;">المسمى الوظيفي | البريد الإلكتروني | رقم الهاتف</p>
                     <hr>
-                    <h3 style="color: #1e293b;"><b>نبذة عني</b></h3>
-                    <p>اكتب هنا ملخصاً قصيراً عن خبراتك ومهاراتك وطموحك المهني...</p>
-                    <h3 style="color: #1e293b;"><b>الخبرات العملية</b></h3>
-                    <ul><li><b>اسم الوظيفة</b> - اسم الشركة (2024 - الآن)</li></ul>
-                    <h3 style="color: #1e293b;"><b>المهارات</b></h3>
-                    <ul><li>إدارة المشاريع، العمل الجماعي، حل المشكلات.</li></ul>
+                    <h3><b>الملخص المهني</b></h3>
+                    <p>اكتب نبذة مختصرة عن مهاراتك وخبراتك العملية...</p>
+                    <h3><b>الخبرات</b></h3>
+                    <ul><li><b>المسمى الوظيفي</b> - اسم الجهة (2025 - الآن)</li></ul>
+                    <h3><b>المهارات</b></h3>
+                    <ul><li>التخطيط، القيادة، العمل الجماعي.</li></ul>
                 `;
             } else if (type === 'letter') {
                 docTitle.value = 'خطاب رسمي';
                 editor.innerHTML = `
                     <p style="text-align: left;">التاريخ: 2026/12/03</p>
-                    <p><b>السادة / إدارة الموارد البشرية المحترمين</b></p>
+                    <p><b>السادة / المحترمين</b></p>
                     <p>السلام عليكم ورحمة الله وبركاته،،،</p>
                     <p><br></p>
-                    <p><b>الموضوع: طلب تعاون / تقديم مقترح</b></p>
-                    <p>نود إفادتكم بأننا نتطلع إلى العمل معكم في المشروع القادم، ونرفق لكم كافة التفاصيل المتعلقة بالخطة الزمنية والأهداف...</p>
+                    <p><b>الموضوع: طلب رسمي</b></p>
+                    <p>نتقدم إليكم بهذا الخطاب بخصوص...</p>
                     <p><br></p>
                     <p>وتفضلوا بقبول فائق الاحترام والتقدير،،،</p>
-                    <p><b>الاسم والتوقيع</b></p>
                 `;
             } else if (type === 'schedule') {
-                docTitle.value = 'جدول المهام الأسبوعي';
+                docTitle.value = 'جدول المهام';
                 editor.innerHTML = `
-                    <h2 style="color: #2563eb; text-align: center;"><b>جدول المهام والأهداف الأسبوعية</b></h2>
+                    <h2 style="color: #2563eb; text-align: center;"><b>الجدول الأسبوعي</b></h2>
                     <table>
-                        <thead><tr><th>اليوم</th><th>المهمة الرئيسية</th><th>الحالة</th></tr></thead>
+                        <thead><tr><th>اليوم</th><th>المهمة</th><th>الملاحظات</th></tr></thead>
                         <tbody>
-                            <tr><td>الأحد</td><td>مراجعة المشاريع والتخطيط</td><td>قيد التنفيذ</td></tr>
-                            <tr><td>الاثنين</td><td>العمل على التطوير والبرمجة</td><td>مكتمل</td></tr>
-                            <tr><td>الثلاثاء</td><td>اجتماع الفريق ومناقشة الأفكار</td><td>مجدول</td></tr>
+                            <tr><td>الأحد</td><td>مراجعة الأهداف</td><td>-</td></tr>
+                            <tr><td>الاثنين</td><td>تنفيذ المشروع</td><td>-</td></tr>
+                            <tr><td>الثلاثاء</td><td>التقييم والمتابعة</td><td>-</td></tr>
                         </tbody>
                     </table>
                 `;
@@ -401,7 +462,6 @@
             updateStatsAndSave();
         }
 
-        // عد الكلمات والأحرف ووقت القراءة مع الحفظ التلقائي
         function updateStatsAndSave() {
             const text = editor.innerText.trim();
             const words = text ? text.split(/\s+/).length : 0;
@@ -437,16 +497,18 @@
         docTitle.addEventListener('input', saveData);
 
         function newDocument() {
-            if (confirm('هل أنت متأكد من بدء مستند جديد؟ سيتم مسح الصفحة الحالية.')) {
+            if (confirm('بدء مستند جديد؟ سيتم مسح الصفحة الحالية.')) {
                 editor.innerHTML = '';
-                docTitle.value = 'مستند بدون عنوان';
+                editor.style.backgroundColor = '#ffffff';
+                editor.classList.remove('paper-bordered');
+                docTitle.value = 'Untitled Document';
                 saveData();
                 updateStatsAndSave();
             }
         }
 
         function downloadDoc() {
-            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Document</title></head><body dir='rtl'>";
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Document</title></head><body>";
             const footer = "</body></html>";
             const sourceHTML = header + editor.innerHTML + footer;
             
@@ -454,7 +516,7 @@
             const fileDownload = document.createElement("a");
             document.body.appendChild(fileDownload);
             fileDownload.href = source;
-            fileDownload.download = `${docTitle.value || 'مستند'}.doc`;
+            fileDownload.download = `${docTitle.value || 'Document'}.doc`;
             fileDownload.click();
             document.body.removeChild(fileDownload);
         }

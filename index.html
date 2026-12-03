@@ -5,16 +5,12 @@
     <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bloxy Docs Studio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { 
-            font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; 
-            background-color: #F8FAFC;
-        }
-        
-        /* تصميم الورقة بظل ناعم وزوايا عصرية */
+        body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; background-color: #F8FAFC; }
+
         .a4-container {
             width: 210mm;
             min-height: 297mm;
@@ -26,42 +22,21 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transform-origin: top center;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            zoom: 1;
         }
 
-        .doc-header, .doc-footer {
-            padding: 12mm 25mm 4mm 25mm;
-            color: #94A3B8;
-            font-size: 12px;
-            outline: none;
-            transition: color 0.2s;
-        }
+        .doc-header, .doc-footer { padding: 12mm 25mm 4mm 25mm; color: #94A3B8; font-size: 12px; outline: none; transition: color 0.2s; }
         .doc-footer { padding: 4mm 25mm 12mm 25mm; }
         .doc-header:focus, .doc-footer:focus { color: #334155; }
         .doc-header:empty:before { content: "Header..."; opacity: 0.6; }
         .doc-footer:empty:before { content: "Footer..."; opacity: 0.6; }
 
-        .a4-paper {
-            flex: 1;
-            padding: 8mm 25mm;
-            outline: none;
-            color: #0F172A;
-            line-height: 1.85;
-            font-size: 16px;
-        }
-
+        .a4-paper { flex: 1; padding: 8mm 25mm; outline: none; color: #0F172A; line-height: 1.85; font-size: 16px; }
         .a4-paper[contenteditable="true"]:empty:before {
             content: "Type your document here...";
-            color: #CBD5E1;
-            pointer-events: none;
-            display: block;
-            direction: ltr;
-            text-align: left;
-            font-size: 18px;
+            color: #CBD5E1; pointer-events: none; display: block; direction: ltr; text-align: left; font-size: 18px;
         }
 
-        /* تنسيق العناصر داخل الورقة */
         .a4-paper h1 { font-size: 28px; font-weight: 700; color: #0F172A; margin-bottom: 12px; }
         .a4-paper h2 { font-size: 22px; font-weight: 600; color: #1E293B; margin-bottom: 10px; }
         .a4-paper table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 16px 0; border-radius: 8px; overflow: hidden; border: 1px solid #E2E8F0; }
@@ -72,11 +47,13 @@
         .callout-box { background: #EFF6FF; border: 1px solid #DBEAFE; padding: 16px; border-radius: 10px; margin: 14px 0; color: #1E40AF; }
         .paper-bordered { outline: 1.5px solid #CBD5E1 !important; outline-offset: -12mm; }
 
+        @page { size: A4; margin: 0; }
         @media print {
-            body { background: white !important; }
+            body { background: white !important; height: auto !important; overflow: visible !important; }
             #top-header, #floating-toolbar, #side-dock, #status-bar, #docs-sidebar { display: none !important; }
             #workspace { padding: 0 !important; overflow: visible !important; }
-            .a4-container { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; transform: scale(1) !important; }
+            .a4-container { box-shadow: none !important; border: none !important; border-radius: 0 !important; margin: 0 !important; width: 100% !important; zoom: 1 !important; }
+            .a4-paper table, .a4-paper img, .a4-paper blockquote, .callout-box { break-inside: avoid; }
             .doc-header:empty, .doc-footer:empty { display: none !important; }
         }
 
@@ -88,7 +65,6 @@
 </head>
 <body class="text-slate-800 h-screen flex flex-col overflow-hidden select-none">
 
-    <!-- الشريط العلوي الأنيق -->
     <header id="top-header" class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 py-3 flex items-center justify-between z-30">
         <div class="flex items-center gap-3">
             <button onclick="toggleSidebar()" title="مكتبة المستندات" class="p-2.5 hover:bg-slate-100 rounded-xl text-slate-600 transition">
@@ -107,9 +83,7 @@
             </div>
         </div>
 
-        <!-- أزرار التحكم والذكاء الاصطناعي -->
         <div class="flex items-center gap-2.5">
-            <!-- زر المساعد الذكي المدمج -->
             <button onclick="openAiHelper()" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 rounded-xl transition shadow-sm">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                 <span>كتابة ذكية</span>
@@ -136,15 +110,13 @@
         </div>
     </header>
 
-    <!-- شريط الأدوات العائم في المنتصف (Floating Pill Toolbar) -->
     <div id="floating-toolbar" class="bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg shadow-slate-200/40 rounded-2xl px-4 py-1.5 mx-auto mt-3 flex items-center gap-1 z-20 max-w-[95vw] overflow-x-auto">
-        
+
         <button onclick="formatDoc('undo')" title="تراجع" class="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
         <button onclick="formatDoc('redo')" title="إعادة" class="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
 
         <div class="h-4 w-[1px] bg-slate-200 mx-1"></div>
 
-        <!-- الأنماط السريعة (Styles) -->
         <select onchange="applyStyle(this.value); this.value='p';" class="bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 outline-none cursor-pointer font-semibold">
             <option value="p">نص عادي</option>
             <option value="h1">عنوان رئيسي (H1)</option>
@@ -152,7 +124,6 @@
             <option value="blockquote">اقتباس</option>
         </select>
 
-        <!-- الخطوط -->
         <select onchange="formatDoc('fontName', this.value)" class="bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 outline-none cursor-pointer font-medium">
             <option value="IBM Plex Sans Arabic">IBM Arabic</option>
             <option value="Inter">Inter</option>
@@ -161,7 +132,6 @@
             <option value="Amiri">Amiri</option>
         </select>
 
-        <!-- الحجم -->
         <select onchange="formatDoc('fontSize', this.value)" class="bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs rounded-xl px-2 py-1.5 outline-none cursor-pointer font-medium">
             <option value="2">صغير</option>
             <option value="3" selected>عادي</option>
@@ -205,10 +175,8 @@
         <button onclick="formatDoc('removeFormat')" title="مسح التنسيق" class="p-2 hover:bg-red-50 text-red-500 rounded-xl transition"><i data-lucide="eraser" class="w-4 h-4"></i></button>
     </div>
 
-    <!-- الحاوية الرئيسية -->
     <div class="flex-1 flex overflow-hidden relative">
-        
-        <!-- مكتبة المستندات الجانبية -->
+
         <aside id="docs-sidebar" class="hidden w-64 bg-white border-l border-slate-200 flex flex-col justify-between p-4 z-20 shadow-xl">
             <div class="space-y-4 overflow-y-auto">
                 <div class="flex items-center justify-between">
@@ -222,7 +190,6 @@
             </div>
         </aside>
 
-        <!-- شريط الوصول السريع العائم (Side Dock) -->
         <div id="side-dock" class="fixed right-6 top-1/2 -translate-y-1/2 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg shadow-slate-200/50 rounded-2xl p-2 flex flex-col gap-2 z-20">
             <label title="إدراج صورة" class="p-2.5 hover:bg-blue-50 hover:text-blue-600 text-slate-600 rounded-xl cursor-pointer transition">
                 <i data-lucide="image-plus" class="w-5 h-5"></i>
@@ -237,7 +204,6 @@
             <button onclick="toggleReadAloud()" title="قراءة صوتية" class="p-2.5 hover:bg-blue-50 hover:text-blue-600 text-slate-600 rounded-xl transition"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
         </div>
 
-        <!-- منطقة العمل والورقة -->
         <main id="workspace" class="flex-1 overflow-y-auto px-8 pb-12 select-text">
             <div id="a4-container" class="a4-container">
                 <div id="doc-header" contenteditable="true" class="doc-header"></div>
@@ -247,7 +213,6 @@
         </main>
     </div>
 
-    <!-- نافذة المساعد الذكي للكتابة -->
     <div id="ai-modal" class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-xs flex items-center justify-center z-50">
         <div class="bg-white border border-slate-200 rounded-3xl p-6 w-96 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -260,7 +225,6 @@
         </div>
     </div>
 
-    <!-- نافذة البحث والاستبدال -->
     <div id="find-modal" class="hidden fixed top-28 left-8 bg-white border border-slate-200 p-4 rounded-2xl shadow-xl z-40 w-72 space-y-3">
         <div class="flex items-center justify-between">
             <span class="font-bold text-xs text-slate-700">بحث واستبدال</span>
@@ -271,14 +235,12 @@
         <button onclick="executeReplace()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 rounded-xl transition">استبدال الكل</button>
     </div>
 
-    <!-- الشريط السفلي البسيط -->
     <footer id="status-bar" class="bg-white border-t border-slate-200/80 px-6 py-2 text-xs text-slate-500 flex items-center justify-between">
         <div class="flex items-center gap-6">
             <span id="word-count" class="font-semibold text-slate-700">الكلمات: 0</span>
             <span id="char-count">الأحرف: 0</span>
             <span id="read-time" class="text-blue-600 font-medium">وقت القراءة: 0 دقيقة</span>
         </div>
-
         <div class="flex items-center gap-3">
             <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-xl">
                 <button onclick="changeZoom(-0.1)" class="hover:text-blue-600"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
@@ -297,17 +259,32 @@
         const a4Container = document.getElementById('a4-container');
         const docTitle = document.getElementById('doc-title');
         const saveStatus = document.getElementById('save-status');
-        
+
+        // escape للنصوص الداخلة في innerHTML (حماية XSS)
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
         let currentZoom = 1.0;
-        let docs = JSON.parse(localStorage.getItem('bloxy_studio_docs')) || [];
+        let docs = [];
+        try { docs = JSON.parse(localStorage.getItem('bloxy_studio_docs')) || []; } catch (e) { docs = []; }
         let activeDocId = localStorage.getItem('bloxy_studio_active') || null;
+
+        function persist() {
+            try {
+                localStorage.setItem('bloxy_studio_docs', JSON.stringify(docs));
+                localStorage.setItem('bloxy_studio_active', activeDocId);
+                return true;
+            } catch (e) {
+                saveStatus.textContent = '● فشل الحفظ: المساحة ممتلئة (قلّل الصور)';
+                saveStatus.className = 'text-red-500 font-medium flex items-center gap-1';
+                return false;
+            }
+        }
 
         if (docs.length === 0) {
             const firstId = 'doc_' + Date.now();
             docs.push({ id: firstId, title: 'Untitled Document', content: '', header: '', footer: '', bordered: false });
             activeDocId = firstId;
-            localStorage.setItem('bloxy_studio_docs', JSON.stringify(docs));
-            localStorage.setItem('bloxy_studio_active', activeDocId);
+            persist();
         }
 
         function loadActiveDoc() {
@@ -317,42 +294,42 @@
             editor.innerHTML = doc.content;
             docHeader.innerHTML = doc.header || '';
             docFooter.innerHTML = doc.footer || '';
-            doc.bordered ? a4Container.classList.add('paper-bordered') : a4Container.classList.remove('paper-bordered');
+            a4Container.classList.toggle('paper-bordered', !!doc.bordered);
             renderDocsList();
             updateStats();
         }
 
         function saveCurrentDoc() {
             const idx = docs.findIndex(d => d.id === activeDocId);
-            if (idx > -1) {
-                docs[idx] = {
-                    ...docs[idx],
-                    title: docTitle.value || 'Untitled Document',
-                    content: editor.innerHTML,
-                    header: docHeader.innerHTML,
-                    footer: docFooter.innerHTML,
-                    bordered: a4Container.classList.contains('paper-bordered')
-                };
-                localStorage.setItem('bloxy_studio_docs', JSON.stringify(docs));
+            if (idx < 0) return;
+            docs[idx] = {
+                ...docs[idx],
+                title: docTitle.value || 'Untitled Document',
+                content: editor.innerHTML,
+                header: docHeader.innerHTML,
+                footer: docFooter.innerHTML,
+                bordered: a4Container.classList.contains('paper-bordered')
+            };
+            if (persist()) {
                 saveStatus.textContent = '● محفوظ تلقائياً';
                 saveStatus.className = 'text-emerald-600 font-medium flex items-center gap-1';
-                renderDocsList();
             }
+            renderDocsList();
         }
 
         function createNewDoc() {
+            saveCurrentDoc(); // احفظ المستند الحالي قبل تغيير activeDocId
             const newId = 'doc_' + Date.now();
             docs.unshift({ id: newId, title: 'مستند جديد ' + (docs.length + 1), content: '', header: '', footer: '', bordered: false });
             activeDocId = newId;
-            localStorage.setItem('bloxy_studio_active', activeDocId);
-            saveCurrentDoc();
+            persist();
             loadActiveDoc();
         }
 
         function switchDoc(id) {
             saveCurrentDoc();
             activeDocId = id;
-            localStorage.setItem('bloxy_studio_active', activeDocId);
+            persist();
             loadActiveDoc();
         }
 
@@ -361,15 +338,14 @@
             if (docs.length === 1) return;
             docs = docs.filter(d => d.id !== id);
             if (activeDocId === id) activeDocId = docs[0].id;
-            localStorage.setItem('bloxy_studio_docs', JSON.stringify(docs));
-            localStorage.setItem('bloxy_studio_active', activeDocId);
+            persist();
             loadActiveDoc();
         }
 
         function renderDocsList() {
             document.getElementById('docs-list').innerHTML = docs.map(d => `
                 <div onclick="switchDoc('${d.id}')" class="flex items-center justify-between p-2.5 rounded-xl cursor-pointer text-xs font-semibold transition ${d.id === activeDocId ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-100 text-slate-700'}">
-                    <span class="truncate flex items-center gap-2"><i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i> ${d.title}</span>
+                    <span class="truncate flex items-center gap-2"><i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i> ${esc(d.title)}</span>
                     <button onclick="deleteDoc('${d.id}', event)" class="text-slate-400 hover:text-red-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
             `).join('');
@@ -388,11 +364,10 @@
 
         function changeZoom(delta) {
             currentZoom = Math.min(Math.max(0.6, currentZoom + delta), 1.5);
-            a4Container.style.transform = `scale(${currentZoom})`;
+            a4Container.style.zoom = currentZoom;
             document.getElementById('zoom-level').textContent = `${Math.round(currentZoom * 100)}%`;
         }
 
-        // المساعد الذكي للكتابة داخل المستند
         function openAiHelper() { document.getElementById('ai-modal').classList.remove('hidden'); }
         async function generateAiText() {
             const topic = document.getElementById('ai-topic-input').value.trim();
@@ -403,9 +378,10 @@
 
             try {
                 const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent('اكتب فقرة احترافية ومنسقة باللغة العربية حول: ' + topic)}`);
+                if (!res.ok) throw new Error('bad response');
                 const text = await res.text();
                 editor.focus();
-                document.execCommand('insertHTML', false, `<p>${text}</p><p><br></p>`);
+                document.execCommand('insertHTML', false, `<p>${esc(text).replace(/\n/g, '<br>')}</p><p><br></p>`);
                 triggerAutoSave();
             } catch (e) {
                 alert('تعذر الاتصال بالمساعد حالياً.');
@@ -417,7 +393,6 @@
             }
         }
 
-        // الإدراج السريع
         document.getElementById('insert-image-input').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
@@ -433,8 +408,8 @@
         });
 
         function insertTable() {
-            const r = prompt("عدد الصفوف:", "3"), c = prompt("عدد الأعمدة:", "3");
-            if (!r || !c || isNaN(r) || isNaN(c)) return;
+            const r = parseInt(prompt("عدد الصفوف:", "3")), c = parseInt(prompt("عدد الأعمدة:", "3"));
+            if (!r || !c || r < 1 || c < 1 || r > 50 || c > 12) return;
             let html = '<table><thead><tr>' + Array.from({length: c}, (_, i) => `<th>عنوان ${i+1}</th>`).join('') + '</tr></thead><tbody>';
             for (let i = 0; i < r - 1; i++) html += '<tr>' + Array.from({length: c}, () => '<td>بيانات</td>').join('') + '</tr>';
             html += '</tbody></table><p><br></p>';
@@ -449,6 +424,14 @@
             triggerAutoSave();
         }
 
+        // حفظ حالة الـ checkbox (innerHTML ما يسجّل checked)
+        editor.addEventListener('change', e => {
+            if (e.target.type === 'checkbox') {
+                e.target.toggleAttribute('checked', e.target.checked);
+                triggerAutoSave();
+            }
+        });
+
         function insertCallout() {
             editor.focus();
             document.execCommand('insertHTML', false, `<div class="callout-box"><b>💡 ملاحظة:</b> اكتب تفاصيلك هنا...</div><p><br></p>`);
@@ -462,10 +445,15 @@
         }
 
         function openFindReplace() { document.getElementById('find-modal').classList.remove('hidden'); }
+
+        // استبدال على النصوص فقط (ما يلمس الوسوم)
         function executeReplace() {
             const f = document.getElementById('find-input').value, r = document.getElementById('replace-input').value;
             if (!f) return;
-            editor.innerHTML = editor.innerHTML.split(f).join(r);
+            const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(n => { if (n.nodeValue.includes(f)) n.nodeValue = n.nodeValue.split(f).join(r); });
             triggerAutoSave();
             document.getElementById('find-modal').classList.add('hidden');
         }
@@ -488,7 +476,7 @@
                 editor.innerHTML = `<h1 style="text-align:center;">الاسم الكامل</h1><p style="text-align:center;color:#64748b;">المسمى الوظيفي | البريد | الهاتف</p><hr><h2>الخبرات</h2><ul><li><b>وظيفة سابقة</b> - اسم الشركة</li></ul>`;
             } else if (type === 'letter') {
                 docTitle.value = 'خطاب رسمي';
-                editor.innerHTML = `<p style="text-align:left;">التاريخ: 2026/12/03</p><p><b>السادة المحترمين،،</b></p><p>السلام عليكم ورحمة الله وبركاته...</p>`;
+                editor.innerHTML = `<p style="text-align:left;">التاريخ: ${new Date().toLocaleDateString('ar-SA')}</p><p><b>السادة المحترمين،،</b></p><p>السلام عليكم ورحمة الله وبركاته...</p>`;
             } else if (type === 'schedule') {
                 docTitle.value = 'جدول المهام';
                 editor.innerHTML = `<h2 style="text-align:center;">الجدول الأسبوعي</h2><table><thead><tr><th>اليوم</th><th>المهمة</th></tr></thead><tbody><tr><td>الأحد</td><td>التخطيط</td></tr></tbody></table>`;
@@ -500,10 +488,10 @@
             if (!type) return;
             let content = '', mime = '', ext = type;
             if (type === 'doc') {
-                content = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body>${editor.innerHTML}</body></html>`;
+                content = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body dir="rtl">${editor.innerHTML}</body></html>`;
                 mime = 'application/vnd.ms-word';
             } else if (type === 'txt') { content = editor.innerText; mime = 'text/plain'; }
-            else if (type === 'html') { content = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${docTitle.value}</title></head><body>${editor.innerHTML}</body></html>`; mime = 'text/html'; }
+            else if (type === 'html') { content = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>${esc(docTitle.value)}</title></head><body>${editor.innerHTML}</body></html>`; mime = 'text/html'; }
             const a = document.createElement('a');
             a.href = `data:${mime};charset=utf-8,` + encodeURIComponent(content);
             a.download = `${docTitle.value || 'Document'}.${ext}`;
@@ -531,6 +519,7 @@
         });
 
         [editor, docHeader, docFooter, docTitle].forEach(el => el.addEventListener('input', triggerAutoSave));
+        window.addEventListener('beforeunload', saveCurrentDoc);
         loadActiveDoc();
     </script>
 </body>
